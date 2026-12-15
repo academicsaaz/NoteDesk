@@ -1,0 +1,16 @@
+{
+  "name": "notedesk-pwa",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {"dev": "vite --host 0.0.0.0", "build": "tsc -b && vite build", "preview": "vite preview"},
+  "dependencies": {
+    "@vitejs/plugin-react": "latest",
+    "dexie": "^4.0.8",
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "vite": "latest"
+  },
+  "devDependencies": {"typescript": "^5.7.2"}
+}

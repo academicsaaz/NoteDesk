@@ -1,0 +1,93 @@
+# NoteDesk — Personal Productivity PWA
+
+A local-first personal workspace for notes, tasks, voice recording, sketching, reminders and a simple calendar.
+
+## Current starter build
+
+- Installable PWA shell and service worker
+- Responsive dark/light interface
+- Notes stored in IndexedDB (Dexie), with search and pinning
+- Tasks with strike-through completion
+- Reminders with browser notifications while the app is running
+- Voice recording and browser speech recognition where supported
+- Sketchpad with PNG export
+- Monthly calendar overview
+- Focus timer with 15/25/45/60-minute presets
+- Stopwatch
+- Live world clocks for Lahore, London, Dubai, New York, Toronto and Tokyo
+- JSON export
+- Google Drive backup integration scaffold
+
+## Run locally
+
+Requirements: Node.js 20+ and npm.
+
+```bash
+npm install
+npm run dev
+```
+
+Open the local URL printed by Vite.
+
+## Build
+
+```bash
+npm run build
+npm run preview
+```
+
+The production files are generated in `dist/`.
+
+## Deploy through GitHub
+
+1. Create a new GitHub repository, for example `notedesk-pwa`.
+2. Upload the contents of this folder to the repository root.
+3. In Cloudflare Pages, connect the repository.
+4. Framework preset: **Vite**.
+5. Build command: `npm run build`.
+6. Build output directory: `dist`.
+7. Deploy.
+
+Use HTTPS hosting for microphone access, notifications and PWA installation.
+
+## Google Drive setup
+
+This starter includes the Google Drive file-backup flow, but it requires your own Google Cloud OAuth configuration.
+
+1. Open Google Cloud Console and create/select a project.
+2. Enable **Google Drive API**.
+3. Configure the OAuth consent screen.
+4. Create an OAuth Client ID of type **Web application**.
+5. Add your local and deployed HTTPS origins to Authorized JavaScript origins.
+6. Add the client ID as `VITE_GOOGLE_CLIENT_ID` in a local `.env` file and in your hosting environment variables.
+7. Load Google Identity Services in `index.html` by adding this before the Vite script:
+
+```html
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+```
+
+8. Rebuild and deploy.
+
+The app requests the restricted `drive.file` scope, which limits access to files created/opened by this app. The backup is stored as `notedesk-backup.json`.
+
+**Security:** Never commit OAuth client secrets, private keys, or access tokens. A browser OAuth client ID is public by design; it is not a client secret.
+
+## Important limitations in this initial build
+
+- Drive backup is manual, not yet automatic or bidirectional.
+- Restore from Drive is not implemented yet.
+- Google access tokens are held in memory for the current session.
+- Browser speech recognition support varies. Some browsers require an internet connection and may send speech to their recognition provider.
+- Recording is stored as a temporary browser object URL in this starter; it is not yet persisted in IndexedDB.
+- Reminders are checked while the app is open. Reliable background notifications require a server-side push service or another scheduled backend.
+- The calendar currently shows the month and upcoming reminders; full event editing and calendar sync are later milestones.
+- Focus timer and stopwatch run in the open app tab; they are not background services.
+- The sketchpad currently exports PNG; attaching saved drawings to notes is a later milestone.
+
+## Recommended next milestones
+
+1. Persist audio and sketches in IndexedDB and attach them to notes.
+2. Implement Drive restore, conflict handling and automatic backup scheduling.
+3. Add full calendar event CRUD and recurring reminders.
+4. Add rich-text editing, folders, tags and archive.
+5. Add robust background notifications and optional Google Calendar integration.

@@ -36,6 +36,36 @@ export default function App() {
   const [stopwatchSeconds,setStopwatchSeconds] = useState(0);
   const [stopwatchRunning,setStopwatchRunning] = useState(false);
   const [clockTick,setClockTick] = useState(Date.now());
+
+  // Keep the focus timer, stopwatch and world clocks live while the app is open.
+  useEffect(() => {
+    if (!focusRunning) return;
+    const timerId = window.setInterval(() => {
+      setFocusRemaining((remaining) => {
+        if (remaining <= 1) {
+          window.clearInterval(timerId);
+          setFocusRunning(false);
+          if ("Notification" in window && Notification.permission === "granted") {
+            new Notification("NoteDesk", { body: "Your focus session is complete." });
+          }
+          return 0;
+        }
+        return remaining - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(timerId);
+  }, [focusRunning]);
+
+  useEffect(() => {
+    if (!stopwatchRunning) return;
+    const timerId = window.setInterval(() => setStopwatchSeconds((seconds) => seconds + 1), 1000);
+    return () => window.clearInterval(timerId);
+  }, [stopwatchRunning]);
+
+  useEffect(() => {
+    const timerId = window.setInterval(() => setClockTick(Date.now()), 1000);
+    return () => window.clearInterval(timerId);
+  }, []);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const recorderRef = useRef<MediaRecorder|null>(null);
   const chunksRef = useRef<Blob[]>([]);
@@ -59,12 +89,18 @@ export default function App() {
   },[dark]);
   useEffect(()=>{
     const timer=window.setInterval(async()=>{
-      const due=await db.reminders.where("notified").equals(false).toArray().catch(()=>[]);
-      for(const r of due) if(new Date(r.at).getTime()<=Date.now()){
-        if("Notification" in window && Notification.permission==="granted") new Notification("NoteDesk reminder",{body:r.title});
-        await db.reminders.update(r.id!,{notified:true});
+      const allReminders = await db.reminders.toArray().catch(() => []);
+      let changed = false;
+      for (const reminder of allReminders) {
+        if (!reminder.notified && new Date(reminder.at).getTime() <= Date.now()) {
+          if ("Notification" in window && Notification.permission === "granted") {
+            new Notification("NoteDesk reminder", { body: reminder.title });
+          }
+          await db.reminders.update(reminder.id!, { notified: true });
+          changed = true;
+        }
       }
-      if(due.length) refresh();
+      if (changed) refresh();
     },15000);
     return ()=>clearInterval(timer);
   },[]);
@@ -91,8 +127,13 @@ export default function App() {
   }
   async function addReminder(){
     if(!reminderTitle.trim()||!reminderAt)return;
+    const reminderDate = new Date(reminderAt);
+    if (Number.isNaN(reminderDate.getTime()) || reminderDate.getTime() <= Date.now()) {
+      setStatus("Choose a reminder time in the future.");
+      return;
+    }
     if("Notification" in window && Notification.permission==="default") await Notification.requestPermission();
-    await db.reminders.add({title:reminderTitle,at:new Date(reminderAt).toISOString(),notified:false});
+    await db.reminders.add({title:reminderTitle,at:reminderDate.toISOString(),notified:false});
     setReminderTitle("");setReminderAt("");refresh();
   }
   async function startRecording(){
@@ -148,7 +189,7 @@ export default function App() {
             <section className="panel focus-card"><div className="focus-card-head"><div><div className="section-title">FOCUS TIMER</div><h2>Deep work session</h2></div><span className="focus-pill">Pomodoro</span></div>
               <div className="timer-face"><div className="timer-ring"><strong>{String(Math.floor(focusRemaining/60)).padStart(2,"0")}:{String(focusRemaining%60).padStart(2,"0")}</strong><small>{focusRunning?"FOCUS IN PROGRESS":focusRemaining===0?"SESSION COMPLETE":"READY TO FOCUS"}</small></div></div>
               <div className="preset-row">{[15,25,45,60].map(m=><button key={m} className={`preset ${focusDuration===m?"selected":""}`} onClick={()=>{setFocusDuration(m);setFocusRemaining(m*60);setFocusRunning(false);}}>{m} min</button>)}</div>
-              <div className="timer-actions"><button className="primary-btn" onClick={()=>{if(focusRemaining===0)setFocusRemaining(focusDuration*60);setFocusRunning(!focusRunning);}}>{focusRunning?<Pause size={17}/>:<Play size={17}/>} {focusRunning?"Pause":"Start focus"}</button><button className="secondary-btn" onClick={()=>{setFocusRunning(false);setFocusRemaining(focusDuration*60);}}><RotateCcw size={16}/> Reset</button></div>
+              <div className="timer-actions"><button className="primary-btn" onClick={()=>{if(focusRemaining===0){setFocusRemaining(focusDuration*60);setFocusRunning(true);}else{setFocusRunning(!focusRunning);}}}>{focusRunning?<Pause size={17}/>:<Play size={17}/>} {focusRunning?"Pause":"Start focus"}</button><button className="secondary-btn" onClick={()=>{setFocusRunning(false);setFocusRemaining(focusDuration*60);}}><RotateCcw size={16}/> Reset</button></div>
               <p className="tiny muted center-note">Choose a session length, then start. Keep this tab open for the timer to run.</p>
             </section>
             <section className="panel focus-card"><div className="section-title">STOPWATCH</div><h2>Track elapsed time</h2><div className="stopwatch-display">{String(Math.floor(stopwatchSeconds/3600)).padStart(2,"0")}:{String(Math.floor((stopwatchSeconds%3600)/60)).padStart(2,"0")}:{String(stopwatchSeconds%60).padStart(2,"0")}</div><div className="timer-actions"><button className="primary-btn" onClick={()=>setStopwatchRunning(!stopwatchRunning)}>{stopwatchRunning?<Pause size={17}/>:<Play size={17}/>} {stopwatchRunning?"Pause":"Start"}</button><button className="secondary-btn" onClick={()=>{setStopwatchRunning(false);setStopwatchSeconds(0);}}><RotateCcw size={16}/> Reset</button></div><p className="tiny muted center-note">Stopwatch continues while you navigate within the app.</p></section>

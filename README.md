@@ -48,7 +48,7 @@ The production files are generated in `dist/`.
 6. Build output directory: `dist`.
 7. Deploy.
 
-Use HTTPS hosting for microphone access, notifications and PWA installation.
+Use HTTPS hosting for microphone access, notifications and PWA installation. GitHub Pages provides HTTPS.
 
 ## Google Drive setup
 

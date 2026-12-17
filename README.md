@@ -91,3 +91,15 @@ The app requests the restricted `drive.file` scope, which limits access to files
 3. Add full calendar event CRUD and recurring reminders.
 4. Add rich-text editing, folders, tags and archive.
 5. Add robust background notifications and optional Google Calendar integration.
+
+## Updated workspace features
+
+- Notes include rich-text controls (font family, size, bold/italic/underline, text colour and lists) and a Trash area with restore/permanent-delete actions.
+- Mind maps & brainstorming provides a separate idea-board workspace; idea cards are saved locally.
+- Reminder display supports a 12/24-hour preference.
+- Sketchpad includes adjustable pen colour and width plus line, rectangle and circle tools.
+- Focus timer and stopwatch show running status in the sidebar while the app is open.
+- World clock locations can be added and removed from the available time-zone list.
+- Voice capture keeps completed transcript segments when transcription is paused, while audio recording can continue. The final audio can be played and downloaded, and the transcript can be saved as a note.
+
+Browser limitations still apply: speech recognition depends on browser support, and background timers/notifications are not guaranteed after the browser closes.

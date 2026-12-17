@@ -35,7 +35,8 @@ export async function backupToDrive() {
   const payload = {
     app: "NoteDesk", version: 1, exportedAt: new Date().toISOString(),
     notes: await db.notes.toArray(), tasks: await db.tasks.toArray(),
-    reminders: await db.reminders.toArray()
+    reminders: await db.reminders.toArray(),
+    ideas: JSON.parse(localStorage.getItem("notedesk-ideas") || "[]")
   };
   const search = await fetch(`https://www.googleapis.com/drive/v3/files?q=name='${BACKUP_NAME}' and trashed=false&fields=files(id,name)`, {
     headers: { Authorization: `Bearer ${accessToken}` }
@@ -55,5 +56,23 @@ export async function backupToDrive() {
     body
   });
   if (!response.ok) throw new Error("Drive backup failed. Check Google API configuration and permissions.");
+  return await response.json();
+}
+
+
+/** Upload one voice recording into the user's Google Drive. */
+export async function uploadAudioToDrive(blob: Blob, filename: string) {
+  if (!accessToken) throw new Error("Connect Google Drive first in Backup & settings.");
+  const metadata = { name: filename, mimeType: blob.type || "audio/webm" };
+  const boundary = "notedesk_audio_boundary";
+  const prefix = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n--${boundary}\r\nContent-Type: ${blob.type || "audio/webm"}\r\n\r\n`;
+  const suffix = `\r\n--${boundary}--`;
+  const body = new Blob([prefix, blob, suffix]);
+  const response = await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,webViewLink", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": `multipart/related; boundary=${boundary}` },
+    body
+  });
+  if (!response.ok) throw new Error("Could not upload the recording to Google Drive. Reconnect Drive and try again.");
   return await response.json();
 }

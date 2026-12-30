@@ -1,3 +1,4 @@
+import MindMap from "./MindMap";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { db, type Note, type Task, type Reminder } from "./db";
 import { backupToDrive, connectGoogleDrive, uploadAudioToDrive } from "./drive";

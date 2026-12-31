@@ -20,7 +20,9 @@ const editorHtml = (body:string) => /<\/?(p|div|br|strong|em|b|i|u|ul|ol|li|h[1-
 export default function App() {
   const [page,setPage] = useState<Page>("home");
   const [passcodeHash,setPasscodeHash] = useState(()=>localStorage.getItem("notedesk-passcode-hash")||""); const [locked,setLocked] = useState(()=>!!localStorage.getItem("notedesk-passcode-hash")); const [passcodeInput,setPasscodeInput] = useState(""); const [passcodeMessage,setPasscodeMessage] = useState("");
-  const [notes,setNotes] = useState<Note[]>([]); const [tasks,setTasks] = useState<Task[]>([]); const [reminders,setReminders] = useState<Reminder[]>([]); const [recordings,setRecordings] = useState<VoiceRecording[]>([]);
+  const [notes,setNotes] = useState<Note[]>([]);
+  const [tasks,setTasks] = useState<Task[]>([]);
+  const [reminders,setReminders] = useState<Reminder[]>([]);
   const [selected,setSelected] = useState<number|null>(null); const [query,setQuery] = useState("");
   const [dark,setDark] = useState(localStorage.getItem("notedesk-theme") !== "light"); const [accent,setAccent] = useState(localStorage.getItem("notedesk-accent") || "violet"); const [status,setStatus] = useState("Saved on this device");
 const [recording,setRecording] = useState(false);
@@ -363,4 +365,3 @@ async function saveTranscriptAsNote() {
   </div><footer className="statusbar"><span><i/> {status}</span><span>Developed by <strong>mediasaaz</strong></span></footer></main></div>{locked&&<div className="lock-screen"><div className="lock-card"><div className="brand-mark">N</div><h1>NoteDesk is locked</h1><p>Enter your passcode to continue.</p><form onSubmit={e=>{e.preventDefault();unlockApp()}}><input type="password" autoFocus autoComplete="current-password" value={passcodeInput} onChange={e=>setPasscodeInput(e.target.value)} placeholder="Passcode"/><button className="primary-btn">Unlock NoteDesk</button></form>{passcodeMessage&&<p className="lock-error">{passcodeMessage}</p>}</div></div>}</>;
 }
 
-function SavedRecording({item,onDelete}:{item:VoiceRecording;onDelete:()=>void}){const [url,setUrl]=useState("");useEffect(()=>{const u=URL.createObjectURL(item.blob);setUrl(u);return()=>URL.revokeObjectURL(u)},[item.blob]);return <div className="saved-recording"><div><strong>{item.name}</strong><small>{new Date(item.createdAt).toLocaleString()} · {Math.max(1,Math.round(item.blob.size/1024))} KB</small></div>{url&&<audio controls src={url}/>}<button className="icon-btn danger" title="Delete recording" onClick={onDelete}><Trash2 size={16}/></button>{item.transcript&&<p>{item.transcript}</p>}</div>}

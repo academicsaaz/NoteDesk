@@ -153,137 +153,57 @@
 .panel .sketch-canvas{background-color:transparent!important}
 
 .home-calendar-widget .calendar-month{max-width:none}
-.mindmap-toolbar {
-  position: relative;
-  z-index: 200;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
+
+
+/* NoteDesk mobile workspace refinements */
+.sketch-workspace{min-width:0}
+.sketch-heading{align-items:flex-start;gap:12px}
+.sketch-export-buttons{display:flex;gap:7px;flex-wrap:wrap}
+.sketch-layout{display:grid;grid-template-columns:190px minmax(0,1fr);gap:14px;align-items:stretch;min-width:0}
+.sketch-side-tools{display:flex;flex-direction:column;align-items:stretch;gap:11px;min-width:0;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--panel2)}
+.sketch-side-tools>label:not(.sketch-check){display:flex;align-items:center;justify-content:space-between;gap:7px;font-size:11px;color:var(--muted)}
+.sketch-side-tools input[type=range]{width:90px;min-width:0}.sketch-side-tools input[type=color]{width:32px;height:27px;padding:0;border:0;background:transparent}
+.sketch-side-tools select{max-width:110px;min-width:0}.sketch-tool-list{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.sketch-tool-list button{display:flex;align-items:center;justify-content:flex-start;gap:7px;min-height:36px;padding:7px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:11px;cursor:pointer}
+.sketch-tool-list button.selected{border-color:var(--accent);background:var(--accent-soft)}
+.sketch-check{display:flex;align-items:flex-start;gap:8px;font-size:11px}.sketch-check input{margin-top:3px}.sketch-check span{display:grid;gap:2px}.sketch-check small{font-size:10px;color:var(--muted)}
+.sketch-side-actions{display:grid;gap:6px;margin-top:3px}.sketch-canvas-area{min-width:0;display:flex;flex-direction:column}
+.sketch-canvas{width:100%;height:auto;aspect-ratio:1200/850;min-height:340px;max-height:calc(100vh - 190px);object-fit:contain;background-color:transparent;background-image:linear-gradient(45deg,#9992 25%,transparent 25%),linear-gradient(-45deg,#9992 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#9992 75%),linear-gradient(-45deg,transparent 75%,#9992 75%);background-size:18px 18px;background-position:0 0,0 9px,9px -9px,-9px 0}
+.mindmap-panel{position:relative;z-index:0;min-width:0;overflow:hidden}
+.mindmap-mobile-menu{display:none}
+.mindmap-fullscreen{position:fixed!important;z-index:99999!important;inset:0!important;width:100vw!important;height:100dvh!important;max-height:100dvh!important;margin:0!important;border-radius:0!important;overflow:hidden!important;box-sizing:border-box;padding:12px!important;background:var(--surface)!important;box-shadow:none!important}
+.mindmap-fullscreen .mindmap-viewport{height:calc(100dvh - 185px);min-height:240px}
+.mindmap-fullscreen .mindmap-tools-pane{max-height:32dvh;overflow:auto}
+@media(max-width:760px){
+ .sketch-layout{grid-template-columns:42px minmax(0,1fr);gap:8px}.sketch-layout.tools-open{grid-template-columns:minmax(145px,38vw) minmax(0,1fr)}.sketch-layout.tools-closed{grid-template-columns:42px minmax(0,1fr)}
+ .sketch-side-tools{padding:6px;gap:8px;overflow:hidden}
+ .sketch-side-tools.closed{align-items:center}
+ .sketch-sidebar-toggle{justify-content:center;min-width:34px;padding:7px!important;font-size:0!important}
+ .sketch-sidebar-toggle svg{flex:none}
+ .sketch-side-tools.open{grid-column:1;min-width:0;max-height:calc(100dvh - 150px);overflow-y:auto}
+ .sketch-side-tools.open .sketch-tool-list{grid-template-columns:1fr}
+ .sketch-side-tools.open .sketch-side-actions{min-width:125px}
+ .sketch-canvas{min-height:calc(100dvh - 230px);max-height:calc(100dvh - 190px)}
+ .sketch-heading{flex-direction:column}.sketch-export-buttons{width:100%}
+ .mindmap-topbar{align-items:flex-start}
+ .mindmap-mobile-menu{display:inline-flex;align-items:center;gap:6px}
+ .mindmap-top-actions{display:none!important;width:100%;padding:9px;border:1px solid var(--border);border-radius:10px;background:var(--panel2)}
+ .mindmap-top-actions.mobile-actions-open{display:flex!important;flex-wrap:wrap}
+ .mindmap-top-actions>*{min-width:0;flex:1 1 125px}
+ .mindmap-toolbar{gap:6px;flex-wrap:wrap}
+ .mindmap-toolbar .secondary-btn{min-height:34px}
+ .mindmap-selected-count{margin-left:0}
+ .mindmap-tools-pane{position:relative;z-index:4;display:grid;grid-template-columns:1fr;max-height:45dvh;overflow:auto;padding:10px;margin-bottom:8px;background:var(--panel2);box-shadow:0 8px 24px #0002}
+ .mindmap-viewport{height:calc(100dvh - 340px);min-height:300px;touch-action:pan-x pan-y}
+ .mindmap-node{min-width:0!important;min-height:0!important;padding:8px 9px!important;border-radius:10px!important}
+ .mindmap-node-head{font-size:8px!important;margin-bottom:3px!important}
+ .mindmap-node-text{font-size:11px!important;line-height:1.3!important;margin:5px 0!important}
+ .mindmap-node-text.style-title{font-size:15px!important}
+ .mindmap-node-text.style-heading{font-size:13px!important}
+ .mindmap-fullscreen{padding:8px!important}
+ .mindmap-fullscreen .mindmap-topbar{gap:6px}
+ .mindmap-fullscreen .mindmap-toolbar{padding:6px 0}
+ .mindmap-fullscreen .mindmap-viewport{height:calc(100dvh - 215px);min-height:220px}
+ .mindmap-fullscreen .mindmap-tools-pane{max-height:34dvh}
 }
-
-.mindmap-tools-pane {
-  color: var(--text, #222);
-}
-
-.mindmap-tools-pane button {
-  cursor: pointer;
-}
-
-.mindmap-viewport {
-  position: relative;
-  z-index: 1;
-}
-
-/* Mind Map Tools panel - responsive and resizable fix */
-.mindmap-tools-pane {
-  display: grid !important;
-  grid-template-columns: minmax(0, 1fr) !important;
-  width: min(680px, calc(100vw - 64px));
-  min-width: 0;
-  max-width: calc(100vw - 64px);
-  max-height: 75vh;
-  overflow: auto;
-  resize: both;
-  box-sizing: border-box;
-  gap: 15px;
-  padding: 14px;
-  background: var(--panel) !important;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-}
-
-.mindmap-tools-pane > * {
-  min-width: 0;
-  max-width: 100%;
-}
-
-.mindmap-tools-pane .mindmap-add-form {
-  display: flex;
-  width: 100%;
-  min-width: 0;
-  gap: 8px;
-}
-
-.mindmap-tools-pane .mindmap-add-form textarea {
-  flex: 1;
-  width: 100%;
-  min-width: 0;
-}
-
-.mindmap-tools-pane .mindmap-add-form button {
-  flex-shrink: 0;
-}
-
-.mindmap-tools-pane .mindmap-tool-group {
-  width: 100%;
-  min-width: 0;
-}
-
-.mindmap-tools-pane select {
-  width: min(100%, 220px);
-  max-width: 100%;
-}
-
-.mindmap-tools-pane .mindmap-size-tools,
-.mindmap-tools-pane .mindmap-direction-tools {
-  display: flex;
-  flex-wrap: wrap;
-  max-width: 100%;
-  gap: 6px;
-}
-
-.mindmap-tools-pane button {
-  flex-shrink: 0;
-}
-
-@media (max-width: 650px) {
-  .mindmap-tools-pane {
-    width: calc(100vw - 64px);
-    max-width: calc(100vw - 64px);
-    max-height: 70vh;
-    resize: vertical;
-  }
-
-  .mindmap-tools-pane .mindmap-add-form {
-    flex-direction: column;
-  }
-
-  .mindmap-tools-pane .mindmap-add-form button {
-    align-self: flex-start;
-  }
-}
-
-/* Voice transcription controls */
-.voice-language {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin: 20px auto;
-}
-
-.voice-language label {
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.voice-language select {
-  min-width: 160px;
-  padding: 10px 13px;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  background: var(--input);
-  color: var(--text);
-}
-
-.transcript-box textarea {
-  direction: auto;
-  text-align: start;
-  unicode-bidi: plaintext;
-  width: 100%;
-  min-height: 180px;
-  line-height: 1.8;
-  font-size: 15px;
-}
+@media(max-width:420px){.sketch-layout{grid-template-columns:42px minmax(0,1fr)}.sketch-side-tools{padding:4px}.sketch-canvas{min-height:calc(100dvh - 215px)}.mindmap-fullscreen .mindmap-viewport{height:calc(100dvh - 235px)}}

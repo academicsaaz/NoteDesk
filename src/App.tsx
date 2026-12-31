@@ -2,8 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import MindMap from "./MindMap";
 import Sketchpad from "./Sketchpad";
 import CalendarView from "./CalendarView";
-import { db, type Note, type Task, type Reminder, type VoiceRecording } from "./db";
-import { backupToDrive, connectGoogleDrive, uploadAudioToDrive } from "./drive";
+import { db, type Note, type Task, type Reminder } from "./db";
+import { backupToDrive, connectGoogleDrive } from "./drive";
 import { BookOpen, Cloud, Mic, Moon, PenLine, Plus, Search, Sun, Trash2, Download, Menu, X, Timer, Globe, Play, Pause, RotateCcw, Lightbulb, RotateCcw as Restore, Clock, Pencil, Home, Settings2 } from "lucide-react";
 
 type Page = "home" | "notes" | "ideas" | "voice" | "sketch" | "settings" | "trash";

@@ -174,3 +174,82 @@
   position: relative;
   z-index: 1;
 }
+
+/* Mind Map Tools panel - responsive and resizable fix */
+.mindmap-tools-pane {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  width: min(680px, calc(100vw - 64px));
+  min-width: 0;
+  max-width: calc(100vw - 64px);
+  max-height: 75vh;
+  overflow: auto;
+  resize: both;
+  box-sizing: border-box;
+  gap: 15px;
+  padding: 14px;
+  background: var(--panel) !important;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.mindmap-tools-pane > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.mindmap-tools-pane .mindmap-add-form {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  gap: 8px;
+}
+
+.mindmap-tools-pane .mindmap-add-form textarea {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+}
+
+.mindmap-tools-pane .mindmap-add-form button {
+  flex-shrink: 0;
+}
+
+.mindmap-tools-pane .mindmap-tool-group {
+  width: 100%;
+  min-width: 0;
+}
+
+.mindmap-tools-pane select {
+  width: min(100%, 220px);
+  max-width: 100%;
+}
+
+.mindmap-tools-pane .mindmap-size-tools,
+.mindmap-tools-pane .mindmap-direction-tools {
+  display: flex;
+  flex-wrap: wrap;
+  max-width: 100%;
+  gap: 6px;
+}
+
+.mindmap-tools-pane button {
+  flex-shrink: 0;
+}
+
+@media (max-width: 650px) {
+  .mindmap-tools-pane {
+    width: calc(100vw - 64px);
+    max-width: calc(100vw - 64px);
+    max-height: 70vh;
+    resize: vertical;
+  }
+
+  .mindmap-tools-pane .mindmap-add-form {
+    flex-direction: column;
+  }
+
+  .mindmap-tools-pane .mindmap-add-form button {
+    align-self: flex-start;
+  }
+}

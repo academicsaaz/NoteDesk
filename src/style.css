@@ -253,3 +253,37 @@
     align-self: flex-start;
   }
 }
+
+/* Voice transcription controls */
+.voice-language {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 20px auto;
+}
+
+.voice-language label {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.voice-language select {
+  min-width: 160px;
+  padding: 10px 13px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--input);
+  color: var(--text);
+}
+
+.transcript-box textarea {
+  direction: auto;
+  text-align: start;
+  unicode-bidi: plaintext;
+  width: 100%;
+  min-height: 180px;
+  line-height: 1.8;
+  font-size: 15px;
+}

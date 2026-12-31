@@ -103,3 +103,14 @@ The app requests the restricted `drive.file` scope, which limits access to files
 - Voice capture keeps completed transcript segments when transcription is paused, while audio recording can continue. The final audio can be played and downloaded, and the transcript can be saved as a note.
 
 Browser limitations still apply: speech recognition depends on browser support, and background timers/notifications are not guaranteed after the browser closes.
+
+## Additional workspace features
+
+- **Mind maps:** create nested idea branches in four directions, drag cards to arrange them, edit or remove branches, and save the map automatically in this browser.
+- **Sketchpad:** pen, eraser, line, rectangle and ellipse tools, undo, automatic local saving, a saved-sketch preview and PNG export.
+- **Voice recordings:** completed audio recordings and transcripts are stored locally in the browser database and can be replayed or deleted from the Voice page.
+- **Calendar:** browse months, select a date and view or edit reminders assigned to that day.
+- **Focus and world clock:** choose a custom focus duration and add from a larger list of time zones.
+- **Passcode lock:** optionally lock the NoteDesk interface on this browser. This is a convenience lock only; it does not encrypt the locally stored notes.
+
+Your notes, tasks, reminders, recordings, mind map and sketch data remain in browser-local storage. Clearing browser site data can remove local content, so export or back up important information.

@@ -620,21 +620,26 @@ export default function MindMap() {
           {paneOpen && (
             <div
               className="mindmap-tools-pane"
-              style={{
-                position: "absolute",
-                top: "calc(100% + 8px)",
-                left: 0,
-                zIndex: 100,
-                width: 290,
-                maxWidth: "85vw",
-                maxHeight: "70vh",
-                overflowY: "auto",
-                boxShadow: "0 8px 28px rgba(0,0,0,.18)",
-                background: "var(--panel, white)",
-                border: "1px solid var(--border, #ddd)",
-                borderRadius: 12,
-                padding: 12
-              }}
+             
+  style={{
+  position: "absolute",
+  top: "calc(100% + 8px)",
+  left: 0,
+  zIndex: 1000,
+  width: "min(680px, calc(100vw - 64px))",
+  minWidth: 0,
+  maxWidth: "calc(100vw - 64px)",
+  maxHeight: "75vh",
+  overflow: "auto",
+  resize: "both",
+  boxSizing: "border-box",
+  boxShadow: "0 8px 28px rgba(0,0,0,.18)",
+  background: "var(--panel, white)",
+  border: "1px solid var(--border, #ddd)",
+  borderRadius: 12,
+  padding: 14
+}}
+
             >
               <form
                 className="mindmap-add-form"

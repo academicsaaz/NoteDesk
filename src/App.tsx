@@ -35,17 +35,6 @@ const [interim,setInterim] = useState("");  const [reminderTitle,setReminderTitl
   const [driveClient,setDriveClient] = useState(import.meta.env.VITE_GOOGLE_CLIENT_ID || ""); const [busy,setBusy] = useState(false); const [installPrompt,setInstallPrompt] = useState<any>(null); const [mobileMenu,setMobileMenu] = useState(false);
   const [focusDuration,setFocusDuration] = useState(()=>Number(localStorage.getItem("notedesk-focus-duration"))||25); const [focusRemaining,setFocusRemaining] = useState(()=>Number(localStorage.getItem("notedesk-focus-remaining"))||25*60); const [focusRunning,setFocusRunning] = useState(false); const [stopwatchSeconds,setStopwatchSeconds] = useState(()=>Number(localStorage.getItem("notedesk-stopwatch"))||0); const [stopwatchRunning,setStopwatchRunning] = useState(false); const [clockTick,setClockTick] = useState(Date.now());
   const [zones,setZones] = useState<string[]>(()=>{try{return JSON.parse(localStorage.getItem("notedesk-zones")||"[\"Asia/Karachi\",\"Europe/London\",\"Asia/Dubai\",\"America/New_York\",\"Asia/Tokyo\"]")}catch{return ["Asia/Karachi","Europe/London","Asia/Dubai"]}});
-  const [patchMissing,setPatchMissing] = useState(()=>localStorage.getItem("notedesk-patch-missing")||"");
-  const [patchNext,setPatchNext] = useState(()=>localStorage.getItem("notedesk-patch-next")||"");
-  const [patchTarget,setPatchTarget] = useState(()=>localStorage.getItem("notedesk-patch-target")||"");
-  const [patchDeadline,setPatchDeadline] = useState(()=>localStorage.getItem("notedesk-patch-deadline")||"");
-  const [patchLocked,setPatchLocked] = useState(()=>localStorage.getItem("notedesk-patch-locked")==="true");
-  const [intermissionRule,setIntermissionRule] = useState(()=>localStorage.getItem("notedesk-intermission-rule")||"When stuck, write the next visible action — not the whole plan.");
-  const [breatherRemaining,setBreatherRemaining] = useState(120);
-  const [breatherRunning,setBreatherRunning] = useState(false);
-  const [snackMinutes,setSnackMinutes] = useState(()=>Number(localStorage.getItem("notedesk-snack-minutes"))||10);
-  const [snackRemaining,setSnackRemaining] = useState(()=>((Number(localStorage.getItem("notedesk-snack-minutes"))||10)*60));
-  const [snackRunning,setSnackRunning] = useState(false);
   const [newZone,setNewZone] = useState("America/Toronto"); const [clockSettingsOpen,setClockSettingsOpen] = useState(false); const [zoneSearch,setZoneSearch] = useState(""); const [penColor,setPenColor] = useState("#8b5cf6"); const [penSize,setPenSize] = useState(3); const [drawTool,setDrawTool] = useState("pen"); const [ideaText,setIdeaText] = useState(""); const [ideas,setIdeas] = useState<string[]>(()=>{try{return JSON.parse(localStorage.getItem("notedesk-ideas")||"[]")}catch{return []}});
  const canvasRef = useRef<HTMLCanvasElement>(null);
 const recognitionRef = useRef<any>(null);
@@ -69,10 +58,6 @@ const recognitionFinalRef = useRef("");
   useEffect(()=>{if(!focusRunning)return;const id=window.setInterval(()=>setFocusRemaining(v=>{if(v<=1){setFocusRunning(false);if("Notification" in window&&Notification.permission==="granted")new Notification("NoteDesk",{body:"Your focus session is complete."});return 0}return v-1}),1000);return()=>clearInterval(id)},[focusRunning]);
   useEffect(()=>{if(!stopwatchRunning)return;const id=window.setInterval(()=>setStopwatchSeconds(v=>v+1),1000);return()=>clearInterval(id)},[stopwatchRunning]);
   useEffect(()=>{const id=window.setInterval(()=>setClockTick(Date.now()),1000);return()=>clearInterval(id)},[]);
-  useEffect(()=>{localStorage.setItem("notedesk-patch-missing",patchMissing);localStorage.setItem("notedesk-patch-next",patchNext);localStorage.setItem("notedesk-patch-target",patchTarget);localStorage.setItem("notedesk-patch-deadline",patchDeadline);localStorage.setItem("notedesk-patch-locked",String(patchLocked));localStorage.setItem("notedesk-intermission-rule",intermissionRule)},[patchMissing,patchNext,patchTarget,patchDeadline,patchLocked,intermissionRule]);
-  useEffect(()=>{localStorage.setItem("notedesk-snack-minutes",String(snackMinutes))},[snackMinutes]);
-  useEffect(()=>{if(!breatherRunning&&!snackRunning)return;const id=window.setInterval(()=>{if(breatherRunning)setBreatherRemaining(v=>{if(v<=1){setBreatherRunning(false);setStatus("Two-minute breather complete. Ease back into your task.");return 0}return v-1});if(snackRunning)setSnackRemaining(v=>{if(v<=1){setSnackRunning(false);setStatus("Snack timer finished. Your break is ready.");return 0}return v-1})},1000);return()=>clearInterval(id)},[breatherRunning,snackRunning]);
-
   useEffect(()=>{const id=window.setInterval(async()=>{const all=await db.reminders.toArray().catch(()=>[]);let changed=false;for(const r of all){if(!r.notified&&new Date(r.at).getTime()<=Date.now()){if("Notification" in window&&Notification.permission==="granted")new Notification("NoteDesk reminder",{body:r.title});await db.reminders.update(r.id!,{notified:true});changed=true}}if(changed)refresh()},15000);return()=>clearInterval(id)},[]);
   useEffect(()=>{if(page==="sketch"&&canvasRef.current){const c=canvasRef.current,ctx=c.getContext("2d")!;ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle=penColor;ctx.lineWidth=penSize}},[page,penColor,penSize]);
 
@@ -254,77 +239,6 @@ async function saveTranscriptAsNote() {
   <main className="main"><header className="topbar"><button className="icon-btn menu-btn" onClick={()=>setMobileMenu(true)}><Menu/></button><div className="crumb">Workspace <span>/</span> {page==="settings"?"Settings":page==="trash"?"Trash":pages.find(p=>p.id===page)?.label||"Home"}</div><div className="top-actions"><button className="icon-btn" title="Toggle theme" onClick={()=>setDark(!dark)}>{dark?<Sun size={18}/>:<Moon size={18}/>}</button>{installPrompt&&<button className="install-btn" onClick={()=>{installPrompt.prompt();setInstallPrompt(null)}}>Install app</button>}</div></header>
   <div className="content">
     {page==="home"&&<><div className="page-heading home-heading"><div><div className="eyebrow">YOUR PRODUCTIVITY SPACE</div><h1>Good {new Date().getHours()<12?"morning":new Date().getHours()<18?"afternoon":"evening"}</h1><p>{new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"})} · Your day, in one place.</p></div><button className="primary-btn" onClick={createNote}><Plus size={16}/> New note</button></div>
-      <style>{`
-        .intermission-wrap{margin:22px 0 26px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:16px}
-        .intermission-main,.intermission-side{min-width:0}
-        .intermission-steps{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
-        .intermission-card{background:var(--panel,rgba(255,255,255,.025));border:1px solid var(--border,rgba(148,163,184,.18));border-radius:16px;padding:16px}
-        .intermission-card h3{font-size:16px;margin:5px 0 7px}
-        .intermission-card p{font-size:12px;line-height:1.55;color:var(--muted,#94a3b8);margin:0 0 12px}
-        .intermission-card input,.intermission-card textarea{width:100%;box-sizing:border-box;border:1px solid var(--border,rgba(148,163,184,.22));border-radius:9px;background:var(--input,rgba(15,23,42,.35));color:inherit;padding:10px 11px;margin:5px 0 9px;font:inherit;font-size:13px}
-        .intermission-card textarea{min-height:66px;resize:vertical}
-        .intermission-card label{display:block;font-size:11px;color:var(--muted,#94a3b8);margin-top:5px}
-        .intermission-card .timer-number{font-size:32px;font-weight:700;letter-spacing:1px;font-variant-numeric:tabular-nums;margin:10px 0}
-        .intermission-timers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-        .intermission-rule{padding:14px 16px;border-radius:14px;background:rgba(139,92,246,.09);border:1px solid rgba(139,92,246,.22);margin-top:13px}
-        .intermission-rule input{width:100%;box-sizing:border-box;background:transparent;color:inherit;border:0;border-bottom:1px solid rgba(139,92,246,.3);padding:8px 0;font:inherit;font-size:13px}
-        .intermission-kicker{font-size:10px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--muted,#94a3b8)}
-        .intermission-muted{font-size:11px;color:var(--muted,#94a3b8)}
-        @media(max-width:850px){.intermission-wrap{grid-template-columns:1fr}.intermission-timers{grid-template-columns:1fr 1fr}}
-        @media(max-width:560px){.intermission-steps,.intermission-timers{grid-template-columns:1fr}}
-      `}</style>
-      <section className="intermission-wrap">
-        <div className="intermission-main panel">
-          <div className="home-widget-head"><div><div className="section-title">PRODUCTIVITY RESET</div><h2>Get unstuck, then move</h2></div><span className={`focus-pill ${patchLocked?"live-pill":""}`}>{patchLocked?"PATCH LOCKED":"TWO SMALL STEPS"}</span></div>
-          <div className="intermission-steps">
-            <div className="intermission-card">
-              <div className="intermission-kicker">Step 01 · 60 seconds</div>
-              <h3>Name the gap in plain ink</h3>
-              <p>Don't re-plan the whole project. Write one plain sentence that exposes the snag, then choose the smallest next move.</p>
-              <label>Missing: the exact thing</label>
-              <textarea value={patchMissing} onChange={e=>{setPatchMissing(e.target.value);setPatchLocked(false)}} placeholder="What exactly is missing or blocking me?"/>
-              <label>So next move is: the smallest action</label>
-              <textarea value={patchNext} onChange={e=>{setPatchNext(e.target.value);setPatchLocked(false)}} placeholder="What can I do next in a few minutes?"/>
-              <button className="primary-btn" disabled={!patchMissing.trim()||!patchNext.trim()} onClick={()=>{setPatchLocked(true);setStatus("Your one-line patch is locked. Move to Step 2.")}}>{patchLocked?"Patch locked ✓":"Lock 1-line patch"}</button>
-            </div>
-            <div className="intermission-card">
-              <div className="intermission-kicker">Step 02 · 30 seconds</div>
-              <h3>Quarantine the “ample time” lie</h3>
-              <p>Choose a real deadline and one concrete thing you will finish by then.</p>
-              <label>Deadline</label>
-              <input type="datetime-local" value={patchDeadline} onChange={e=>setPatchDeadline(e.target.value)}/>
-              <label>One concrete thing I will finish by that time</label>
-              <textarea value={patchTarget} onChange={e=>setPatchTarget(e.target.value)} placeholder="A visible result I can point to..."/>
-              <div className="intermission-muted">Real clock now: {new Date(clockTick).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</div>
-            </div>
-          </div>
-          <div className="intermission-rule">
-            <div className="intermission-kicker">Intermission · one-line rule / trick</div>
-            <input aria-label="Intermission productivity rule" value={intermissionRule} onChange={e=>setIntermissionRule(e.target.value)} placeholder="Write a short rule that helps you get unstuck"/>
-          </div>
-        </div>
-        <div className="intermission-side panel">
-          <div className="home-widget-head"><div><div className="section-title">SHORT BREAKS</div><h2>Intermission timers</h2></div><Timer size={19}/></div>
-          <div className="intermission-timers">
-            <div className="intermission-card">
-              <div className="intermission-kicker">Optional breather · 2 min</div>
-              <h3>Step away briefly</h3>
-              <p>Stand up, breathe, stare at a wall — do not press play.</p>
-              <div className="timer-number">{String(Math.floor(breatherRemaining/60)).padStart(2,"0")}:{String(breatherRemaining%60).padStart(2,"0")}</div>
-              <div className="button-row"><button className="primary-btn" onClick={()=>{if(breatherRemaining===0)setBreatherRemaining(120);setBreatherRunning(v=>!v)}}>{breatherRunning?<Pause size={14}/>:<Play size={14}/>} {breatherRunning?"Pause":"Start"}</button><button className="secondary-btn" onClick={()=>{setBreatherRunning(false);setBreatherRemaining(120)}}><RotateCcw size={14}/></button></div>
-            </div>
-            <div className="intermission-card">
-              <div className="intermission-kicker">Snack timer</div>
-              <h3>Take a proper pause</h3>
-              <p>A small break timer. Set the minutes, start it, and return when it ends.</p>
-              <label>Minutes</label>
-              <input type="number" min="1" max="60" value={snackMinutes} disabled={snackRunning} onChange={e=>{const m=Math.max(1,Math.min(60,Number(e.target.value)||1));setSnackMinutes(m);setSnackRemaining(m*60)}}/>
-              <div className="timer-number">{String(Math.floor(snackRemaining/60)).padStart(2,"0")}:{String(snackRemaining%60).padStart(2,"0")}</div>
-              <div className="button-row"><button className="primary-btn" onClick={()=>{if(snackRemaining===0)setSnackRemaining(snackMinutes*60);setSnackRunning(v=>!v)}}>{snackRunning?<Pause size={14}/>:<Play size={14}/>} {snackRunning?"Pause":"Start"}</button><button className="secondary-btn" onClick={()=>{setSnackRunning(false);setSnackRemaining(snackMinutes*60)}}><RotateCcw size={14}/></button></div>
-            </div>
-          </div>
-        </div>
-      </section>
       <section className="home-pinned-section"><div className="home-section-heading"><div><div className="section-title">QUICK ACCESS</div><h2>Pinned notes</h2></div><button className="text-btn" onClick={()=>setPage("notes")}>All notes <span>→</span></button></div><div className="pinned-note-grid">{notes.filter(n=>n.pinned&&!n.archived).length?notes.filter(n=>n.pinned&&!n.archived).map(n=><button className="pinned-note-card" key={n.id} onClick={()=>{setSelected(n.id!);setPage("notes")}}><span className="pin-label">PINNED NOTE</span><strong>{n.title||"Untitled note"}</strong><p>{n.body.replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").slice(0,150)||"Open this note to continue writing."}</p><small>Updated {new Date(n.updatedAt).toLocaleDateString()}</small></button>):<div className="home-empty-card"><BookOpen size={22}/><strong>No pinned notes yet</strong><p>Pin useful notes and they will appear here.</p><button className="secondary-btn" onClick={()=>setPage("notes")}>Open notes</button></div>}</div></section>
       <div className="home-widget-grid"><section className="panel home-clock-widget"><div className="home-widget-head"><div><div className="section-title">WORLD CLOCK</div><h2>Time zones</h2></div><button className="icon-btn" title="Clock settings" onClick={()=>setClockSettingsOpen(v=>!v)}><Settings2 size={18}/></button></div><div className="home-clock-list">{zones.map(zone=><div className="home-clock-line" key={zone}><span>{zoneCity(zone)}</span><strong>{new Intl.DateTimeFormat("en-GB",{timeZone:zone,hour:"2-digit",minute:"2-digit",hour12:!use24}).format(clockTick)}</strong><small>{new Intl.DateTimeFormat("en",{timeZone:zone,weekday:"short",day:"numeric",month:"short"}).format(clockTick)}</small></div>)}</div>{clockSettingsOpen&&<div className="clock-settings-popover"><div className="panel-heading-row"><strong>Clock settings</strong><button className="icon-btn" onClick={()=>setClockSettingsOpen(false)}><X size={15}/></button></div><label className="clock-toggle"><input type="checkbox" checked={use24} onChange={e=>setUse24(e.target.checked)}/> 24-hour time</label><label className="field-label">Find a timezone</label><input value={zoneSearch} onChange={e=>setZoneSearch(e.target.value)} placeholder="Search city or timezone…"/><select value={newZone} onChange={e=>setNewZone(e.target.value)}>{allTimeZones.filter(z=>!zones.includes(z)&&z.toLowerCase().includes(zoneSearch.toLowerCase())).map(z=><option key={z} value={z}>{zoneCity(z)} — {z}</option>)}</select><button className="primary-btn" disabled={zones.includes(newZone)} onClick={()=>setZones(v=>[...v,newZone])}><Plus size={14}/> Add timezone</button><div className="clock-settings-selected">{zones.map(z=><span key={z}>{zoneCity(z)} <button onClick={()=>setZones(v=>v.filter(x=>x!==z))} aria-label={`Remove ${z}`}>×</button></span>)}</div><small className="muted">Timezone list is populated from this browser’s IANA timezone database.</small></div>}</section>
       <section className="panel home-focus-widget"><div className="home-widget-head"><div><div className="section-title">FOCUS TIMER</div><h2>Deep work</h2></div><span className={`focus-pill ${focusRunning?"live-pill":""}`}>{focusRunning?"RUNNING":"READY"}</span></div><div className="home-timer-display">{String(Math.floor(focusRemaining/60)).padStart(2,"0")}:{String(focusRemaining%60).padStart(2,"0")}</div><div className="home-focus-controls"><label>Minutes <input type="number" min="1" max="720" value={focusDuration} onChange={e=>{const m=Math.max(1,Math.min(720,Number(e.target.value)||1));setFocusDuration(m);setFocusRemaining(m*60);setFocusRunning(false)}}/></label><button className="primary-btn" onClick={()=>{if(focusRemaining===0){setFocusRemaining(focusDuration*60);setFocusRunning(true)}else setFocusRunning(v=>!v)}}>{focusRunning?<Pause size={15}/>:<Play size={15}/>} {focusRunning?"Pause":"Start"}</button><button className="secondary-btn" onClick={()=>{setFocusRunning(false);setFocusRemaining(focusDuration*60)}}><RotateCcw size={15}/></button></div><div className="home-stopwatch"><div><span className="section-title">STOPWATCH</span><strong>{String(Math.floor(stopwatchSeconds/3600)).padStart(2,"0")}:{String(Math.floor((stopwatchSeconds%3600)/60)).padStart(2,"0")}:{String(stopwatchSeconds%60).padStart(2,"0")}</strong></div><div className="button-row"><button className="secondary-btn" onClick={()=>setStopwatchRunning(v=>!v)}>{stopwatchRunning?<Pause size={14}/>:<Play size={14}/>} {stopwatchRunning?"Pause":"Start"}</button><button className="text-btn" onClick={()=>{setStopwatchRunning(false);setStopwatchSeconds(0)}}>Reset</button></div></div></section></div>

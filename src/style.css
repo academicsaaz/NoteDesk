@@ -207,3 +207,51 @@
  .mindmap-fullscreen .mindmap-tools-pane{max-height:34dvh}
 }
 @media(max-width:420px){.sketch-layout{grid-template-columns:42px minmax(0,1fr)}.sketch-side-tools{padding:4px}.sketch-canvas{min-height:calc(100dvh - 215px)}.mindmap-fullscreen .mindmap-viewport{height:calc(100dvh - 235px)}}
+
+
+/* Requested workspace refinements: Notes, Mind Map, Transcribe and Sketchpad only */
+.notes-list-header{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.notes-list-header .searchbox{flex:1;min-width:0;margin:0}
+.notes-view-toggle{display:flex;flex:none;gap:3px;padding:3px;border:1px solid var(--border);border-radius:8px;background:var(--panel2)}
+.notes-view-toggle button{display:grid;place-items:center;width:31px;height:30px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--muted)}
+.notes-view-toggle button.active{background:var(--panel);color:var(--accent);box-shadow:0 1px 3px #0002}
+.note-list-panel.notes-grid-view{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:8px;max-height:none;overflow:visible}
+.note-list-panel.notes-grid-view .notes-list-header{grid-column:1/-1}
+.note-list-panel.notes-grid-view .note-row{min-width:0;min-height:125px;padding:12px;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.note-list-panel.notes-grid-view .note-row p{white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;line-height:1.45}
+.note-list-panel.notes-grid-view .note-row-top{align-items:flex-start;flex-direction:column;gap:4px}
+.notes-layout.notes-grid-mode{grid-template-columns:minmax(270px,42%) minmax(0,1fr)}
+.voice-language{display:flex;flex-direction:column;align-items:center;gap:8px;margin:22px auto 18px;max-width:320px}
+.voice-language label{font-size:12px;color:var(--muted)}
+.voice-language select{width:100%;min-height:42px;padding:9px 12px;border:1px solid var(--border);border-radius:9px;background:var(--input);color:var(--text)}
+.voice-actions{margin-top:8px;gap:12px}
+
+/* Mind Map: true app-area fullscreen, with the canvas as the only workspace. */
+.mindmap-fullscreen{position:fixed!important;z-index:2147483000!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;overflow:hidden!important;background:var(--bg)!important;box-shadow:none!important}
+.mindmap-fullscreen .mindmap-topbar,.mindmap-fullscreen .mindmap-toolbar,.mindmap-fullscreen .mindmap-tools-pane,.mindmap-fullscreen .mindmap-help,.mindmap-fullscreen>p{display:none!important}
+.mindmap-fullscreen .mindmap-viewport{position:absolute;inset:0;width:100%;height:100%!important;min-height:0!important;border:0;border-radius:0;overflow:auto}
+.mindmap-fullscreen .mindmap-canvas{min-width:10000px;min-height:8000px}
+.mindmap-exit-fullscreen{position:fixed;z-index:2147483001;top:12px;right:12px;width:34px;height:34px;display:grid;place-items:center;padding:0;border:1px solid var(--border);border-radius:9px;background:var(--panel);color:var(--text);opacity:.72;box-shadow:0 3px 14px #0003}
+.mindmap-exit-fullscreen:hover{opacity:1}
+
+/* Sketchpad fullscreen: drawing fills the screen; tools are opened on demand. */
+.sketch-fullscreen{position:fixed!important;z-index:2147483000!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;overflow:hidden!important;background:var(--bg)!important;box-shadow:none!important}
+.sketch-fullscreen .sketch-heading{display:none!important}
+.sketch-fullscreen .sketch-layout{display:block!important;width:100%;height:100%;min-height:0;margin:0;padding:0}
+.sketch-fullscreen .sketch-canvas-area{position:absolute;inset:0;width:100%;height:100%;padding:0}
+.sketch-fullscreen .sketch-canvas{width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;object-fit:fill;border-radius:0!important}
+.sketch-fullscreen .sketch-export-options{display:none!important}
+.sketch-fullscreen .sketch-side-tools{display:none!important}
+.sketch-fullscreen .sketch-side-tools.open{display:flex!important;position:fixed;z-index:2147483001;top:0;left:0;bottom:0;width:min(270px,82vw);max-height:100dvh;overflow-y:auto;border-radius:0 12px 12px 0;box-shadow:8px 0 30px #0004}
+.sketch-full-controls{position:fixed;z-index:2147483002;top:10px;right:10px;display:flex;gap:5px;padding:3px;border:1px solid var(--border);border-radius:10px;background:var(--panel);box-shadow:0 3px 14px #0003}
+.sketch-full-controls .icon-btn{width:32px;height:32px;display:grid;place-items:center;padding:0;color:var(--text)}
+.sketch-full-toggle{display:inline-flex}
+@media(max-width:760px){
+ .notes-layout.notes-grid-mode{grid-template-columns:1fr}
+ .note-list-panel.notes-grid-view{grid-template-columns:repeat(2,minmax(0,1fr));max-height:340px;overflow:auto}
+ .notes-list-header{gap:6px}
+ .notes-view-toggle button{width:29px;height:29px}
+ .mindmap-exit-fullscreen{top:8px;right:8px;width:32px;height:32px}
+ .sketch-full-controls{top:8px;right:8px}
+ .sketch-fullscreen .sketch-canvas{touch-action:none}
+}

@@ -197,9 +197,9 @@
  .mindmap-viewport{height:calc(100dvh - 340px);min-height:300px;touch-action:pan-x pan-y}
  .mindmap-node{min-width:0!important;min-height:0!important;padding:8px 9px!important;border-radius:10px!important}
  .mindmap-node-head{font-size:8px!important;margin-bottom:3px!important}
- .mindmap-node-text{font-size:11px!important;line-height:1.3!important;margin:5px 0!important}
- .mindmap-node-text.style-title{font-size:15px!important}
- .mindmap-node-text.style-heading{font-size:13px!important}
+ .mindmap-node-text{line-height:1.3!important;margin:5px 0!important}
+ 
+ 
  .mindmap-fullscreen{padding:8px!important}
  .mindmap-fullscreen .mindmap-topbar{gap:6px}
  .mindmap-fullscreen .mindmap-toolbar{padding:6px 0}
@@ -254,4 +254,10 @@
  .mindmap-exit-fullscreen{top:8px;right:8px;width:32px;height:32px}
  .sketch-full-controls{top:8px;right:8px}
  .sketch-fullscreen .sketch-canvas{touch-action:none}
+}
+
+/* Mind Map text size controls must also apply on narrow/mobile screens. */
+@media(max-width:760px){
+  .mindmap-node-text{font-size:var(--mindmap-font-size,14px)!important}
+  .mindmap-node-text.style-title,.mindmap-node-text.style-heading{font-size:var(--mindmap-font-size,14px)!important}
 }

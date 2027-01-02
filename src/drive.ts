@@ -89,10 +89,11 @@ function refreshAccessToken(): Promise<void> {
           reject(new Error(response.error || "Google requires you to reconnect."));
           return;
         }
-        accessToken = response.access_token;
-        tokenExpiresAt = Date.now() + Math.max(60, Number(response.expires_in) || 3600) * 1000;
-        scheduleTokenRefresh();
-        resolve();
+        const token: string = response.access_token;
+accessToken = token;
+tokenExpiresAt = Date.now() + Math.max(60, Number(response.expires_in) || 3600) * 1000;
+scheduleTokenRefresh();
+resolve(token);
       },
       error_callback: (error: any) => reject(new Error(error?.message || "Google requires you to reconnect."))
     });
